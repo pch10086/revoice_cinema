@@ -1,0 +1,14 @@
+{
+  "Speaker A": {
+    "role": "Sun Wukong",
+    "reference_audio": "sunwukong.wav"
+  },
+  "Speaker B": {
+    "role": "Tang Sanzang",
+    "reference_audio": "tangseng.wav"
+  },
+  "Speaker C": {
+    "role": "Zhu Bajie",
+    "reference_audio": "zhubajie.wav"
+  }
+}

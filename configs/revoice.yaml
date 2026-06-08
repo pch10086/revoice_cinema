@@ -1,0 +1,35 @@
+outputs_dir: outputs
+pyannote_pipeline: pyannote/speaker-diarization-3.1
+diarization_audio_sample_rate: 16000
+dubbed_audio_sample_rate: 22050
+max_ui_speakers: 6
+segment_min_duration: 0.50
+merge_gap: 0.20
+segment_padding: 0.12
+conversion_merge_gap: 2.0
+conversion_max_block_duration: 12.0
+
+audio_preprocess:
+  enabled: true
+  engine: demucs
+  model: htdemucs
+  two_stems: vocals
+  sample_rate: 44100
+  fallback_on_error: true
+  vocal_gain: 1.0
+  background_gain: 0.85
+  background_ducking: 0.18
+
+vc:
+  diffusion_steps: 30
+  length_adjust: 1.0
+  intelligibility_cfg_rate: 0.7
+  similarity_cfg_rate: 0.85
+  top_p: 0.7
+  temperature: 0.65
+  repetition_penalty: 1.5
+  convert_style: false
+  anonymization_only: false
+  compile: false
+  ar_checkpoint_path: null
+  cfm_checkpoint_path: null

@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+outputs/*
+!outputs/.gitignore
+configs/local_secrets.yaml
+web_stdout.log
+web_stderr.log

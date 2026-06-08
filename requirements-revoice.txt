@@ -1,0 +1,15 @@
+fastapi
+uvicorn
+python-multipart
+pyyaml
+numpy
+soundfile
+librosa
+torch
+torchaudio
+pyannote.audio
+huggingface_hub
+hydra-core
+omegaconf
+pydub
+demucs==4.0.1

@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>ReVoice Cinema</title>
+    <link rel="stylesheet" href="/static/styles.css" />
+  </head>
+  <body>
+    <main class="shell">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">Seed-VC production console</p>
+          <h1>ReVoice Cinema</h1>
+        </div>
+        <div class="status-strip">
+          <span id="jobPill">No job</span>
+          <strong id="statusText">Ready</strong>
+        </div>
+      </header>
+
+      <section class="workbench">
+        <aside class="panel ingest-panel">
+          <div class="panel-head">
+            <span class="section-index">01</span>
+            <h2>Ingest</h2>
+          </div>
+
+          <label class="dropzone" for="videoInput">
+            <input id="videoInput" type="file" accept=".mp4,.mov,video/mp4,video/quicktime" />
+            <span class="drop-kicker">Video</span>
+            <strong id="videoName">Select mp4 or mov</strong>
+          </label>
+
+          <video id="sourcePreview" class="preview" controls playsinline></video>
+
+          <div class="number-grid">
+            <label class="field">
+              <span>Speakers</span>
+              <input id="numSpeakers" type="number" min="0" step="1" value="0" />
+            </label>
+            <label class="field">
+              <span>Min</span>
+              <input id="minSpeakers" type="number" min="0" step="1" value="0" />
+            </label>
+            <label class="field">
+              <span>Max</span>
+              <input id="maxSpeakers" type="number" min="0" step="1" value="0" />
+            </label>
+          </div>
+
+          <button id="analyzeBtn" class="primary-btn" type="button">
+            Analyze Speakers
+          </button>
+        </aside>
+
+        <section class="panel timeline-panel">
+          <div class="panel-head">
+            <span class="section-index">02</span>
+            <h2>Diarization</h2>
+          </div>
+
+          <div id="statsGrid" class="stats-grid empty-state">
+            <span>Speaker stats appear after analysis.</span>
+          </div>
+
+          <div id="timeline" class="timeline empty-state">
+            <span>Timeline is waiting for video analysis.</span>
+          </div>
+
+          <div class="segment-toolbar">
+            <button id="addSegmentBtn" class="ghost-btn" type="button">Add Segment</button>
+            <button id="applyCorrectionsBtn" class="accent-btn" type="button">
+              Apply Segment Corrections
+            </button>
+          </div>
+
+          <div class="table-wrap">
+            <table class="segment-table">
+              <thead>
+                <tr>
+                  <th>Segment</th>
+                  <th>Speaker</th>
+                  <th>Start</th>
+                  <th>End</th>
+                  <th>Duration</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody id="segmentBody">
+                <tr>
+                  <td colspan="6" class="table-empty">No segments yet.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <aside class="panel casting-panel">
+          <div class="panel-head">
+            <span class="section-index">03</span>
+            <h2>Casting</h2>
+          </div>
+
+          <div id="roleList" class="role-list"></div>
+          <div id="mappingList" class="mapping-list empty-state">
+            <span>Run analysis to map speakers.</span>
+          </div>
+
+          <fieldset class="mode-switch" aria-label="Rendering mode">
+            <legend>Rendering</legend>
+            <label>
+              <input type="radio" name="renderMode" value="timbre" checked />
+              <span>Timbre</span>
+            </label>
+            <label>
+              <input type="radio" name="renderMode" value="performance" />
+              <span>Performance</span>
+            </label>
+          </fieldset>
+
+          <button id="generateBtn" class="primary-btn generate-btn" type="button">
+            Generate
+          </button>
+        </aside>
+      </section>
+
+      <section class="output-band">
+        <div class="panel-head">
+          <span class="section-index">04</span>
+          <h2>Output</h2>
+        </div>
+        <div class="output-grid">
+          <video id="finalVideo" class="preview output-preview" controls playsinline></video>
+          <div class="output-actions">
+            <audio id="dubbedAudio" controls></audio>
+            <a id="downloadLink" class="download-link" href="#" download hidden>
+              Download final video
+            </a>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <div id="toast" class="toast" hidden></div>
+    <script src="/static/app.js"></script>
+  </body>
+</html>
