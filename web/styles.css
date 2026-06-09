@@ -117,7 +117,8 @@ h2 {
 }
 
 .panel,
-.output-band {
+.output-band,
+.metrics-band {
   border: 1px solid var(--line);
   background: rgba(33, 29, 24, 0.88);
   border-radius: var(--radius);
@@ -128,7 +129,8 @@ h2 {
   padding: 14px;
 }
 
-.output-band {
+.output-band,
+.metrics-band {
   margin-top: 14px;
   padding: 14px;
 }
@@ -561,6 +563,202 @@ h2 {
   min-height: 42px;
 }
 
+.metric-cards {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(120px, 1fr));
+  gap: 10px;
+}
+
+.metric-card {
+  min-height: 96px;
+  display: grid;
+  align-content: center;
+  gap: 6px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background:
+    linear-gradient(135deg, rgba(56,169,155,0.12), transparent 54%),
+    rgba(15, 13, 11, 0.58);
+  padding: 12px;
+}
+
+.metric-card span,
+.metric-card small,
+.meter-caption,
+.metric-note {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.metric-card strong {
+  color: var(--amber);
+  font-size: 28px;
+  line-height: 1;
+}
+
+.metric-grid {
+  display: grid;
+  grid-template-columns: minmax(280px, 0.95fr) minmax(320px, 1.05fr);
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.metric-block {
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: rgba(15, 13, 11, 0.48);
+  padding: 12px;
+}
+
+.metric-block h3 {
+  margin: 0 0 10px;
+  font-size: 14px;
+  color: var(--ink);
+}
+
+.voice-bars {
+  display: grid;
+  gap: 10px;
+}
+
+.voice-row {
+  display: grid;
+  grid-template-columns: 112px minmax(0, 1fr) 58px;
+  gap: 10px;
+  align-items: center;
+  border-top: 1px solid rgba(70, 61, 49, 0.58);
+  padding-top: 10px;
+}
+
+.voice-row:first-child {
+  border-top: 0;
+  padding-top: 0;
+}
+
+.voice-label {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.voice-label strong,
+.voice-label span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.voice-label span {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.voice-meter {
+  display: grid;
+  gap: 4px;
+}
+
+.meter-track,
+.quality-track {
+  height: 9px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #0a0907;
+  border: 1px solid rgba(70, 61, 49, 0.78);
+}
+
+.meter-track i,
+.quality-track i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--teal);
+}
+
+.meter-track.after i,
+.quality-track i {
+  background: var(--amber);
+}
+
+.gain-pill {
+  min-height: 30px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  color: #120e0a;
+  background: var(--green);
+  font-weight: 700;
+  font-size: 12px;
+}
+
+.similarity-matrix {
+  display: grid;
+  grid-template-columns: repeat(var(--matrix-cols), minmax(72px, 1fr));
+  gap: 4px;
+  overflow-x: auto;
+}
+
+.matrix-cell {
+  min-height: 42px;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(70, 61, 49, 0.8);
+  border-radius: 5px;
+  color: var(--ink);
+  font-size: 12px;
+}
+
+.matrix-head {
+  color: var(--muted);
+  background: rgba(43, 37, 29, 0.82);
+  text-align: center;
+}
+
+.speaker-head {
+  color: var(--amber);
+}
+
+.heat {
+  background: rgba(217, 154, 43, var(--heat));
+  color: #110d09;
+  font-weight: 700;
+}
+
+.segment-quality-block {
+  margin-top: 12px;
+}
+
+.quality-table-wrap {
+  max-height: 360px;
+  overflow: auto;
+  border: 1px solid rgba(70, 61, 49, 0.72);
+  border-radius: 6px;
+}
+
+.segment-quality table {
+  width: 100%;
+  min-width: 760px;
+  border-collapse: collapse;
+}
+
+.segment-quality th,
+.segment-quality td {
+  border-bottom: 1px solid rgba(70, 61, 49, 0.58);
+  padding: 8px;
+  text-align: left;
+  font-size: 12px;
+}
+
+.segment-quality th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: #2b251d;
+  color: var(--muted);
+  text-transform: uppercase;
+}
+
 .empty-state {
   display: grid;
   place-items: center;
@@ -602,6 +800,11 @@ h2 {
   .output-grid {
     grid-template-columns: 1fr;
   }
+
+  .metric-cards,
+  .metric-grid {
+    grid-template-columns: 1fr;
+  }
 }
 
 @media (max-width: 760px) {
@@ -631,6 +834,10 @@ h2 {
   }
 
   .timeline-lane {
+    grid-template-columns: 1fr;
+  }
+
+  .voice-row {
     grid-template-columns: 1fr;
   }
 }

@@ -202,6 +202,7 @@ async def generate(request: Request) -> dict[str, Any]:
         raise HTTPException(status_code=500, detail=str(exc)) from exc
 
     log_event(f"Web generation complete: {result.final_video}")
+    metrics = read_metrics(result.metrics_path) if result.metrics_path else {}
     return {
         "job_id": result.job_id,
         "final_video": output_url(result.final_video),
@@ -209,7 +210,17 @@ async def generate(request: Request) -> dict[str, Any]:
         "converted_vocals": output_url(result.converted_vocals) if result.converted_vocals else "",
         "download": output_url(result.final_video),
         "render_mode": render_mode,
+        "metrics": metrics,
     }
+
+
+@app.get("/api/metrics/{job_id}")
+def metrics(job_id: str) -> dict[str, Any]:
+    analysis = load_analysis_for_job(job_id)
+    metrics_path = analysis.job_dir / "metrics.json"
+    if not metrics_path.exists():
+        raise HTTPException(status_code=404, detail=f"Metrics not found for job: {job_id}")
+    return read_metrics(metrics_path)
 
 
 async def save_upload(upload: UploadFile, output_path: Path) -> Path:
@@ -368,6 +379,12 @@ def output_url(path: Path) -> str:
     except ValueError:
         return ""
     return f"/outputs/{quote(relative, safe='/')}"
+
+
+def read_metrics(path: Path | None) -> dict[str, Any]:
+    if path is None or not path.exists():
+        return {}
+    return json.loads(path.read_text(encoding="utf-8"))
 
 
 if __name__ == "__main__":

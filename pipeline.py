@@ -26,6 +26,7 @@ from mapping import (
     speaker_statistics,
     validate_mapping,
 )
+from metrics import compute_generation_metrics
 from vc_converter import SeedVCBatchConverter, SegmentConversionJob, VCSettings
 from video_utils import (
     assemble_timeline_audio,
@@ -88,6 +89,7 @@ class GenerationResult:
     final_video: Path
     converted_segments_dir: Path
     converted_vocals: Path | None = None
+    metrics_path: Path | None = None
 
 
 @dataclass(frozen=True)
@@ -412,6 +414,18 @@ class RevoicePipeline:
             dubbed_audio,
             job_dir / "final_video.mp4",
         )
+        metrics_path = job_dir / "metrics.json"
+        metrics_payload = compute_generation_metrics(
+            segments=analysis.segments,
+            analysis_audio=analysis.analysis_audio,
+            mapping=mapping,
+            converted_segments_dir=converted_dir,
+            converted_blocks_dir=converted_blocks_dir,
+            conversion_blocks=conversion_blocks,
+            dubbed_audio=dubbed_audio,
+            output_path=metrics_path,
+            sample_rate=self.config.dubbed_audio_sample_rate,
+        )
 
         save_mapping(job_dir / "mapping.json", mapping)
         self._write_manifest(
@@ -422,6 +436,7 @@ class RevoicePipeline:
                 "converted_vocals": str(converted_vocals),
                 "dubbed_audio": str(dubbed_audio),
                 "final_video": str(final_video),
+                "metrics": str(metrics_path),
                 "mapping": {speaker: target.to_dict() for speaker, target in mapping.items()},
                 "render_mode": render_mode,
                 "vc_settings": active_vc_settings.to_dict(),
@@ -432,6 +447,7 @@ class RevoicePipeline:
                     "max_block_duration": self.config.conversion_max_block_duration,
                 },
                 "audio_preprocess": self._preprocess_manifest(analysis),
+                "metrics_summary": metrics_payload.get("summary", {}),
             },
         )
 
@@ -442,6 +458,7 @@ class RevoicePipeline:
             final_video=final_video,
             converted_segments_dir=converted_dir,
             converted_vocals=converted_vocals,
+            metrics_path=metrics_path,
         )
 
     def save_analysis(self, analysis: AnalysisResult) -> None:

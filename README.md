@@ -51,6 +51,25 @@ python .\web_app.py
    - `Performance`: enables Seed-VC V2 style/emotion/accent conversion.
 7. Click `Generate`.
 
+## Quantitative Evaluation
+
+After generation, the app creates `metrics.json` in the job output directory and
+shows an `Evaluation` panel in the web UI.
+
+Current metrics include:
+
+- `Voice Match`: acoustic timbre similarity between converted speech and the
+  assigned role reference.
+- `Similarity Gain`: converted-target similarity minus source-target
+  similarity.
+- `Prosody`: RMS/F0 trajectory correlation between source and converted speech.
+- `Timeline Sync`: duration consistency after segment reconstruction.
+- `Role Similarity Matrix`: speaker-to-role similarity heatmap.
+
+These metrics are objective proxy indicators. They are useful for showing
+relative improvement before and after conversion, but they do not replace human
+listening tests.
+
 ## Important Config
 
 Edit `configs/revoice.yaml`:

@@ -34,6 +34,10 @@ const el = {
   finalVideo: document.querySelector("#finalVideo"),
   dubbedAudio: document.querySelector("#dubbedAudio"),
   downloadLink: document.querySelector("#downloadLink"),
+  metricCards: document.querySelector("#metricCards"),
+  voiceBars: document.querySelector("#voiceBars"),
+  similarityMatrix: document.querySelector("#similarityMatrix"),
+  segmentQuality: document.querySelector("#segmentQuality"),
   toast: document.querySelector("#toast"),
 };
 
@@ -178,6 +182,7 @@ async function generateVideo() {
     el.downloadLink.href = data.download;
     el.downloadLink.hidden = false;
     const modeLabel = data.render_mode === "performance" ? "performance" : "timbre";
+    renderMetrics(data.metrics);
     setStatus(`Final video ready (${modeLabel}).`);
   });
 }
@@ -192,9 +197,155 @@ function renderAnalysis(data) {
   renderTimeline(data);
   renderSegments(data.segments);
   renderMappings(data.speakers);
+  clearMetrics();
   if (data.source_video) {
     el.sourcePreview.src = data.source_video;
   }
+}
+
+function renderMetrics(metrics) {
+  if (!metrics || !metrics.summary) {
+    clearMetrics();
+    return;
+  }
+  renderMetricCards(metrics.summary);
+  renderVoiceBars(metrics.speakers || []);
+  renderSimilarityMatrix(metrics.similarity_matrix || {});
+  renderSegmentQuality(metrics.segments || []);
+}
+
+function clearMetrics() {
+  el.metricCards.className = "metric-cards empty-state";
+  el.metricCards.innerHTML = "<span>Quantitative analysis appears after generation.</span>";
+  el.voiceBars.className = "voice-bars empty-state";
+  el.voiceBars.innerHTML = "<span>No voice metrics yet.</span>";
+  el.similarityMatrix.className = "similarity-matrix empty-state";
+  el.similarityMatrix.innerHTML = "<span>No matrix yet.</span>";
+  el.segmentQuality.className = "segment-quality empty-state";
+  el.segmentQuality.innerHTML = "<span>No segment metrics yet.</span>";
+}
+
+function renderMetricCards(summary) {
+  const cards = [
+    ["Voice Match", formatScore(summary.voice_match), "converted vs target"],
+    ["Similarity Gain", formatSignedScore(summary.similarity_gain), "after - before"],
+    ["Prosody", formatScore(summary.prosody_retention), "source rhythm retained"],
+    ["Timeline Sync", formatScore(summary.timeline_sync), `${Number(summary.mean_duration_error_ms || 0).toFixed(1)} ms mean error`],
+  ];
+  el.metricCards.className = "metric-cards";
+  el.metricCards.innerHTML = cards.map(([label, value, sub]) => `
+    <div class="metric-card">
+      <span>${escapeHtml(label)}</span>
+      <strong>${escapeHtml(value)}</strong>
+      <small>${escapeHtml(sub)}</small>
+    </div>
+  `).join("");
+}
+
+function renderVoiceBars(speakers) {
+  if (!speakers.length) {
+    el.voiceBars.className = "voice-bars empty-state";
+    el.voiceBars.innerHTML = "<span>No voice metrics yet.</span>";
+    return;
+  }
+  el.voiceBars.className = "voice-bars";
+  el.voiceBars.innerHTML = speakers.map((item) => {
+    const before = clamp(Number(item.before_similarity || 0) * 100, 0, 100);
+    const after = clamp(Number(item.after_similarity || 0) * 100, 0, 100);
+    return `
+      <div class="voice-row">
+        <div class="voice-label">
+          <strong>${escapeHtml(item.speaker)}</strong>
+          <span>${escapeHtml(item.role)}</span>
+        </div>
+        <div class="voice-meter">
+          <span class="meter-caption">Before ${formatScore(item.before_similarity)}</span>
+          <div class="meter-track"><i style="width:${before.toFixed(1)}%"></i></div>
+          <span class="meter-caption">After ${formatScore(item.after_similarity)}</span>
+          <div class="meter-track after"><i style="width:${after.toFixed(1)}%"></i></div>
+        </div>
+        <div class="gain-pill">${escapeHtml(formatSignedScore(item.similarity_gain))}</div>
+      </div>
+    `;
+  }).join("");
+}
+
+function renderSimilarityMatrix(matrix) {
+  const speakers = Object.keys(matrix);
+  const roles = [...new Set(speakers.flatMap((speaker) => Object.keys(matrix[speaker] || {})))];
+  if (!speakers.length || !roles.length) {
+    el.similarityMatrix.className = "similarity-matrix empty-state";
+    el.similarityMatrix.innerHTML = "<span>No matrix yet.</span>";
+    return;
+  }
+  el.similarityMatrix.className = "similarity-matrix";
+  const header = `<div class="matrix-cell matrix-head"></div>${roles.map((role) => `
+    <div class="matrix-cell matrix-head">${escapeHtml(role)}</div>
+  `).join("")}`;
+  const rows = speakers.map((speaker) => `
+    <div class="matrix-cell matrix-head speaker-head">${escapeHtml(speaker)}</div>
+    ${roles.map((role) => matrixCell(Number(matrix[speaker]?.[role] || 0))).join("")}
+  `).join("");
+  el.similarityMatrix.style.setProperty("--matrix-cols", roles.length + 1);
+  el.similarityMatrix.innerHTML = header + rows;
+}
+
+function matrixCell(value) {
+  const score = clamp(value, 0, 1);
+  const alpha = 0.18 + score * 0.72;
+  return `
+    <div class="matrix-cell heat" style="--heat:${alpha.toFixed(3)}">
+      ${formatScore(score)}
+    </div>
+  `;
+}
+
+function renderSegmentQuality(segments) {
+  if (!segments.length) {
+    el.segmentQuality.className = "segment-quality empty-state";
+    el.segmentQuality.innerHTML = "<span>No segment metrics yet.</span>";
+    return;
+  }
+  el.segmentQuality.className = "segment-quality";
+  const rows = segments.slice(0, 18).map((segment) => {
+    const voice = Number(segment.voice_similarity || 0);
+    const prosody = Number(segment.prosody_retention || 0);
+    const sync = clamp(1 - Number(segment.duration_error_ms || 0) / 250, 0, 1);
+    const quality = (voice * 0.45 + prosody * 0.35 + sync * 0.2);
+    return `
+      <tr>
+        <td>${escapeHtml(segment.segment_id)}</td>
+        <td>${escapeHtml(segment.speaker)}</td>
+        <td>${escapeHtml(segment.role)}</td>
+        <td>${formatScore(voice)}</td>
+        <td>${formatScore(prosody)}</td>
+        <td>${Number(segment.duration_error_ms || 0).toFixed(1)} ms</td>
+        <td>
+          <div class="quality-track"><i style="width:${(quality * 100).toFixed(1)}%"></i></div>
+        </td>
+      </tr>
+    `;
+  }).join("");
+  const more = segments.length > 18 ? `<p class="metric-note">Showing 18 of ${segments.length} segments.</p>` : "";
+  el.segmentQuality.innerHTML = `
+    <div class="quality-table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Segment</th>
+            <th>Speaker</th>
+            <th>Role</th>
+            <th>Voice</th>
+            <th>Prosody</th>
+            <th>Sync</th>
+            <th>Quality</th>
+          </tr>
+        </thead>
+        <tbody>${rows}</tbody>
+      </table>
+    </div>
+    ${more}
+  `;
 }
 
 function renderStats(stats) {
@@ -422,6 +573,17 @@ function showToast(message) {
 
 function clamp(value, min, max) {
   return Math.min(Math.max(value, min), max);
+}
+
+function formatScore(value) {
+  const number = Number(value || 0);
+  return number.toFixed(2);
+}
+
+function formatSignedScore(value) {
+  const number = Number(value || 0);
+  const sign = number >= 0 ? "+" : "";
+  return `${sign}${number.toFixed(2)}`;
 }
 
 function escapeHtml(value) {
